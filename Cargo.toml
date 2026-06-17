@@ -1,7 +1,12 @@
 [package]
 name = "ignore-cov"
-version = "0.7.0"
+version = "1.0.0"
 edition = "2024"
+description = "Exclude ignored code blocks/lines from code coverage output reports (supports Go coverprofile and LCOV formats)"
+license = "MIT"
+repository = "https://github.com/jplomas/ignore-cov"
+homepage = "https://github.com/jplomas/ignore-cov"
+readme = "README.md"
 
 [dependencies]
 clap = { version = "4.4", features = ["derive"] }
