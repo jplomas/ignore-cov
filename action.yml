@@ -47,7 +47,7 @@ runs:
     - name: Build ignore-cov
       shell: bash
       run: |
-        cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+        cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml" --target-dir "${{ github.action_path }}/target"
 
     - name: Run ignore-cov
       shell: bash
