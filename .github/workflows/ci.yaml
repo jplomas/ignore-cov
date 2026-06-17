@@ -4,32 +4,33 @@ on:
   push:
     branches:
       - main
+      - rust
   pull_request:
-  
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-go@v2
+    - uses: actions/checkout@v3
+    - uses: dtolnay/rust-toolchain@stable
+
+    - name: Run Cargo Tests
+      run: cargo test
+
+    - name: Set up Go for example validation
+      uses: actions/setup-go@v3
       with:
         go-version: '^1.18.0'
 
-    - name: Setup GO environment
+    - name: Run Go tests and generate coverage
       run: |
-            go mod download
-            go get -t .
-    
-    - name: Build go-ignore-cov
-      run: |
-            go build
+        go test -coverprofile coverage.out -covermode count -coverpkg=./example/... ./example/...
 
-    - name: Unit tests
+    - name: Run ignore-cov (Rust implementation)
       run: |
-            go test -coverprofile coverage.out -covermode count -coverpkg=./... -v ./...
-            ./go-ignore-cov --file coverage.out
+        cargo run -- --file coverage.out --root ./example --require-reason --verbose
 
-    - name: Quality Gate - Test coverage shall 100.0 %
+    - name: Quality Gate - Test coverage shall be 100.0 %
       env:
           TESTCOVERAGE_THRESHOLD: "100.0"
       run: |

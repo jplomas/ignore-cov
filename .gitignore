@@ -4,3 +4,7 @@ go-ignore-cov
 lcov.info
 .idea
 *.local.*
+
+# Added by cargo
+
+/target

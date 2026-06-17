@@ -1,0 +1,13 @@
+[package]
+name = "ignore-cov"
+version = "0.7.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.4", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = "0.9"
+regex = "1.10"
+globset = "0.4"
+walkdir = "2.4"
+rayon = "1.8"

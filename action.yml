@@ -1,0 +1,81 @@
+name: 'Ignore Coverage'
+description: 'Filter ignored code from coverage profiles (supports both Go coverprofiles and LCOV tracefiles)'
+branding:
+  icon: 'shield'
+  color: 'purple'
+inputs:
+  file:
+    description: 'Path to the coverage file (e.g. lcov.info or coverage.out)'
+    required: true
+  output:
+    description: 'Path to write the updated coverage file (defaults to overwriting input)'
+    required: false
+  root:
+    description: 'Root folder of the project'
+    required: false
+    default: '.'
+  exclude-globs:
+    description: 'Comma-separated glob patterns to exclude'
+    required: false
+  exclude-regex:
+    description: 'Comma-separated regex patterns to exclude'
+    required: false
+  config:
+    description: 'Path to reasons config YAML file (defaults to .coverage-reasons.yml)'
+    required: false
+  require-reason:
+    description: 'Fail if any coverage:ignore directive is missing a reason tag (true/false)'
+    required: false
+    default: 'false'
+  ignore-empty:
+    description: 'Ignore empty functions (Go coverprofile only, true/false)'
+    required: false
+    default: 'false'
+  verbose:
+    description: 'Enable verbose output (true/false)'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Cache cargo build
+      uses: swatinem/rust-cache@v2
+      with:
+        workspaces: "${{ github.action_path }}"
+
+    - name: Build ignore-cov
+      shell: bash
+      run: |
+        cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+
+    - name: Run ignore-cov
+      shell: bash
+      run: |
+        ARGS=""
+        if [ -n "${{ inputs.output }}" ]; then
+          ARGS="$ARGS --output ${{ inputs.output }}"
+        fi
+        if [ -n "${{ inputs.root }}" ]; then
+          ARGS="$ARGS --root ${{ inputs.root }}"
+        fi
+        if [ -n "${{ inputs.exclude-globs }}" ]; then
+          ARGS="$ARGS --exclude-globs '${{ inputs.exclude-globs }}'"
+        fi
+        if [ -n "${{ inputs.exclude-regex }}" ]; then
+          ARGS="$ARGS --exclude-regex '${{ inputs.exclude-regex }}'"
+        fi
+        if [ -n "${{ inputs.config }}" ]; then
+          ARGS="$ARGS --config ${{ inputs.config }}"
+        fi
+        if [ "${{ inputs.require-reason }}" = "true" ]; then
+          ARGS="$ARGS --require-reason"
+        fi
+        if [ "${{ inputs.ignore-empty }}" = "true" ]; then
+          ARGS="$ARGS --ignore-empty"
+        fi
+        if [ "${{ inputs.verbose }}" = "true" ]; then
+          ARGS="$ARGS --verbose"
+        fi
+        
+        "${{ github.action_path }}/target/release/ignore-cov" --file "${{ inputs.file }}" $ARGS
